@@ -27,6 +27,7 @@ public class OperationTests
             CreatedAfter = Start,
             CreatedBefore = End,
         }), "GET", "/offers?environment=test&limit=50&cursor=abc&offer_status=active&created_after=2027-07-10T08%3A00%3A00Z&created_before=2027-07-12T20%3A30%3A00Z");
+        yield return Op("getOffer", c => c.Offers.GetAsync(45), "GET", "/offers/45");
         yield return Op("pauseOffer", c => c.Offers.PauseAsync(45), "POST", "/offers/45/pause");
         yield return Op("resumeOffer", c => c.Offers.ResumeAsync(45), "POST", "/offers/45/resume");
         yield return Op("getOfferAnalytics", c => c.Offers.GetAnalyticsAsync(45, AnalyticsInterval.Last30Days), "GET", "/offers/45/analytics?interval=30d");
@@ -74,7 +75,7 @@ public class OperationTests
     [Fact]
     public void User_agent_names_sdk_version_and_runtime()
     {
-        Assert.Matches(@"^agilis-ads-dotnet/0\.1\.0 \(\.NET.*\)$", AgilisClient.UserAgent);
+        Assert.Matches(@"^agilis-ads-dotnet/0.2.0 \(\.NET.*\)$", AgilisClient.UserAgent);
         var assemblyVersion = typeof(AgilisClient).Assembly.GetName().Version!;
         Assert.Equal(AgilisClient.Version, $"{assemblyVersion.Major}.{assemblyVersion.Minor}.{assemblyVersion.Build}");
     }
@@ -433,6 +434,72 @@ public class OperationTests
         Assert.Equal(188, analytics.Metrics!.Clicks);
         Assert.Equal("26-50", analytics.Metrics.Attendees);
         Assert.Equal("12", analytics.Metrics.InvitesSent);
+    }
+
+    [Fact]
+    public async Task Offer_get_parses_the_offer()
+    {
+        var (client, handler, _) = TestClient.Create();
+        handler.Respond(200, "{\"offer_id\":45,\"title\":\"20% off summer sale\",\"category\":\"Retail\",\"gender\":[\"Male\",\"Female\"],\"interests\":[{\"interest_id\":3,\"interest_name\":\"Cooking\"}],\"start_datetime\":\"2027-07-10T08:00:00Z\",\"offer_status\":\"Active\",\"status\":\"enabled\"}");
+
+        var offer = await client.Offers.GetAsync(45);
+
+        Assert.Equal(45, offer.OfferId);
+        Assert.Equal("Active", offer.OfferStatus);
+        Assert.Equal("enabled", offer.Status);
+        Assert.Equal("Cooking", offer.Interests![0].InterestName);
+        Assert.Equal(Start, offer.StartDatetime);
+        Assert.Equal(200, offer.HttpResponse!.StatusCode);
+    }
+
+    [Fact]
+    public async Task Offer_get_not_found_raises_not_found()
+    {
+        var (client, handler, _) = TestClient.Create();
+        handler.Respond(404, "{\"return_code\":\"E1\",\"message\":\"Offer not found\"}");
+
+        var ex = await Assert.ThrowsAsync<NotFoundException>(() => client.Offers.GetAsync(999));
+
+        Assert.Equal("E1", ex.ReturnCode);
+    }
+
+    [Fact]
+    public async Task Offer_analytics_parse_by_day_and_demographics_with_hidden_groups()
+    {
+        var (client, handler, _) = TestClient.Create();
+        handler.Respond(200, "{\"offer_id\":45,\"interval\":\"7d\",\"status\":\"Active\",\"metrics\":{\"views\":12,\"clicks\":3},\"time_zone\":\"Europe/London\",\"by_day\":[{\"date\":\"2027-07-10\",\"views\":5,\"clicks\":1},{\"date\":\"2027-07-11\",\"views\":7,\"clicks\":2}],\"demographics\":{\"min_group_size\":5,\"views\":{\"total\":9,\"has_hidden_groups\":true,\"by_gender\":[{\"gender\":\"Female\",\"count\":9}],\"groups\":[{\"age_group\":\"18-24\",\"gender\":\"Female\",\"count\":9,\"hidden\":false},{\"age_group\":\"18-24\",\"gender\":\"Male\",\"count\":null,\"hidden\":true}]},\"clicks\":{\"total\":0,\"has_hidden_groups\":true,\"by_gender\":[],\"groups\":[{\"age_group\":\"65+\",\"gender\":\"Non-binary\",\"count\":null,\"hidden\":true}]}}}");
+
+        var analytics = await client.Offers.GetAnalyticsAsync(45, AnalyticsInterval.Last7Days);
+
+        Assert.Equal(12, analytics.Metrics!.Views);
+        Assert.Equal("Europe/London", analytics.TimeZone);
+        Assert.Equal(2, analytics.ByDay!.Count);
+        Assert.Equal("2027-07-11", analytics.ByDay[1].Date);
+        Assert.Equal(analytics.Metrics.Views, analytics.ByDay.Sum(d => d.Views));
+        var demographics = analytics.Demographics!;
+        Assert.Equal(5, demographics.MinGroupSize);
+        Assert.True(demographics.Views!.HasHiddenGroups);
+        Assert.Equal(9, demographics.Views.Total);
+        Assert.Equal("Female", demographics.Views.ByGender![0].Gender);
+        Assert.Equal(9, demographics.Views.Groups![0].Count);
+        Assert.False(demographics.Views.Groups[0].Hidden);
+        Assert.Null(demographics.Views.Groups[1].Count);
+        Assert.True(demographics.Views.Groups[1].Hidden);
+        Assert.Equal("65+", demographics.Clicks!.Groups![0].AgeGroup);
+        Assert.Null(demographics.Clicks.Groups[0].Count);
+    }
+
+    [Fact]
+    public async Task Offer_analytics_without_the_new_fields_still_parse()
+    {
+        var (client, handler, _) = TestClient.Create();
+        handler.Respond(200, "{\"offer_id\":45,\"interval\":\"24h\",\"metrics\":{\"views\":1,\"clicks\":0}}");
+
+        var analytics = await client.Offers.GetAnalyticsAsync(45, AnalyticsInterval.Last24Hours);
+
+        Assert.Equal(1, analytics.Metrics!.Views);
+        Assert.Null(analytics.ByDay);
+        Assert.Null(analytics.Demographics);
     }
 
     private static async Task<T> WithResponse<T>(FakeHandler handler, string json, Func<Task<T>> call)

@@ -16,7 +16,7 @@ namespace Agilis.Ads;
 public sealed class AgilisClient : IDisposable
 {
     /// <summary>The SDK's version.</summary>
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.0";
 
     /// <summary>The environment variable read when no API key is given.</summary>
     public const string ApiKeyEnvironmentVariable = "AGILIS_API_KEY";

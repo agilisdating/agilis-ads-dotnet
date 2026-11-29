@@ -86,6 +86,53 @@ public class TestModeTests
     }
 
     [Fact]
+    public async Task Quick_start()
+    {
+        using var client = CreateClient();
+        if (client is null)
+        {
+            return;
+        }
+
+        // The README's quick start, call for call.
+        var result = await client.Categories.ListAsync();
+        Assert.NotEmpty(result.Categories);
+        _output.WriteLine($"{result.Categories.Count} categories");
+    }
+
+    [Fact]
+    public async Task Offer_get_and_analytics()
+    {
+        using var client = CreateClient();
+        if (client is null)
+        {
+            return;
+        }
+
+        var missing = await Assert.ThrowsAsync<NotFoundException>(() => client.Offers.GetAsync(int.MaxValue));
+        Assert.Equal(404, missing.StatusCode);
+
+        var page = await client.Offers.ListAsync(new OfferListParams { Limit = 1 });
+        if (page.Data.Count == 0)
+        {
+            _output.WriteLine("The Test organisation has no Offers: skipping offers.get and the analytics fields.");
+            return;
+        }
+
+        var listed = page.Data[0];
+        var offer = await client.Offers.GetAsync(listed.OfferId);
+        Assert.Equal(listed.OfferId, offer.OfferId);
+        Assert.Equal(listed.OfferStatus, offer.OfferStatus);
+
+        var analytics = await client.Offers.GetAnalyticsAsync(offer.OfferId, AnalyticsInterval.Last7Days);
+        Assert.False(string.IsNullOrEmpty(analytics.TimeZone));
+        Assert.NotNull(analytics.ByDay);
+        Assert.Equal(analytics.Metrics!.Views ?? 0, analytics.ByDay!.Sum(d => d.Views ?? 0));
+        Assert.Equal(18, analytics.Demographics!.Views!.Groups!.Count);
+        Assert.All(analytics.Demographics.Views.Groups, g => Assert.Equal(g.Hidden, g.Count is null));
+    }
+
+    [Fact]
     public async Task Price_estimate()
     {
         using var client = CreateClient();

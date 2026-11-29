@@ -213,8 +213,8 @@ public sealed class OfferCreateResult : AgilisResponse
     public decimal? CardAmount { get; set; }
 }
 
-/// <summary>An Offer.</summary>
-public sealed class Offer : AgilisObject
+/// <summary>An Offer: an item of <c>GET /offers</c>, and the response of <c>GET /offers/{offer_id}</c>.</summary>
+public sealed class Offer : AgilisResponse
 {
     /// <summary>The Offer's id.</summary>
     [JsonPropertyName("offer_id")]
@@ -376,4 +376,115 @@ public sealed class OfferAnalytics : AgilisResponse
     /// <summary>The metrics.</summary>
     [JsonPropertyName("metrics")]
     public OfferMetrics? Metrics { get; set; }
+
+    /// <summary>
+    /// The time zone the days in <see cref="ByDay"/> are in: the time zone of the account that owns the
+    /// API key, as set in the Ad Portal (<c>Europe/London</c> when none is set).
+    /// </summary>
+    [JsonPropertyName("time_zone")]
+    public string? TimeZone { get; set; }
+
+    /// <summary>
+    /// One entry per calendar day in <see cref="TimeZone"/> that the period touches, oldest first, ending
+    /// today, with days that had no views or clicks included as 0. The entries add up to <see cref="Metrics"/>.
+    /// </summary>
+    [JsonPropertyName("by_day")]
+    public List<OfferAnalyticsDay>? ByDay { get; set; }
+
+    /// <summary>
+    /// Views and clicks in the period by age group and gender. To protect members, a group with fewer
+    /// than <see cref="OfferDemographics.MinGroupSize"/> views (or clicks) is hidden.
+    /// </summary>
+    [JsonPropertyName("demographics")]
+    public OfferDemographics? Demographics { get; set; }
+}
+
+/// <summary>An Offer's views and clicks on one day.</summary>
+public sealed class OfferAnalyticsDay : AgilisObject
+{
+    /// <summary>The day, <c>YYYY-MM-DD</c>, in the analytics' time zone.</summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>Views on that day.</summary>
+    [JsonPropertyName("views")]
+    public long? Views { get; set; }
+
+    /// <summary>Clicks on that day.</summary>
+    [JsonPropertyName("clicks")]
+    public long? Clicks { get; set; }
+}
+
+/// <summary>An Offer's views and clicks by age group and gender.</summary>
+public sealed class OfferDemographics : AgilisObject
+{
+    /// <summary>The smallest group that is shown (5). A group of 1 to 4 is hidden; a group of 0 is shown as 0.</summary>
+    [JsonPropertyName("min_group_size")]
+    public int? MinGroupSize { get; set; }
+
+    /// <summary>The split of views.</summary>
+    [JsonPropertyName("views")]
+    public AudienceSplit? Views { get; set; }
+
+    /// <summary>The split of clicks. A group can be shown for views and hidden for clicks.</summary>
+    [JsonPropertyName("clicks")]
+    public AudienceSplit? Clicks { get; set; }
+}
+
+/// <summary>The split of an Offer's views, or of its clicks, by age group and gender.</summary>
+public sealed class AudienceSplit : AgilisObject
+{
+    /// <summary>
+    /// The total over the groups shown. Usually lower than the metrics: members whose age or gender
+    /// isn't known, and hidden groups, are counted in the metrics but in no group.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public long? Total { get; set; }
+
+    /// <summary><c>true</c> when at least one group is hidden.</summary>
+    [JsonPropertyName("has_hidden_groups")]
+    public bool? HasHiddenGroups { get; set; }
+
+    /// <summary>Each gender's total over the groups shown. Hidden groups are left out.</summary>
+    [JsonPropertyName("by_gender")]
+    public List<AudienceGenderTotal>? ByGender { get; set; }
+
+    /// <summary>
+    /// Every age group and gender, always 18 entries in the same order: <c>18-24</c>, <c>25-34</c>,
+    /// <c>35-44</c>, <c>45-54</c>, <c>55-64</c> and <c>65+</c>, each with Female, Male and Non-binary.
+    /// </summary>
+    [JsonPropertyName("groups")]
+    public List<AudienceGroup>? Groups { get; set; }
+}
+
+/// <summary>One gender's total over the groups shown.</summary>
+public sealed class AudienceGenderTotal : AgilisObject
+{
+    /// <summary><c>Female</c>, <c>Male</c> or <c>Non-binary</c>.</summary>
+    [JsonPropertyName("gender")]
+    public string? Gender { get; set; }
+
+    /// <summary>Views (or clicks) over the groups shown.</summary>
+    [JsonPropertyName("count")]
+    public long? Count { get; set; }
+}
+
+/// <summary>One age group and gender.</summary>
+public sealed class AudienceGroup : AgilisObject
+{
+    /// <summary>The age group, for example <c>25-34</c> or <c>65+</c>.</summary>
+    [JsonPropertyName("age_group")]
+    public string? AgeGroup { get; set; }
+
+    /// <summary><c>Female</c>, <c>Male</c> or <c>Non-binary</c>.</summary>
+    [JsonPropertyName("gender")]
+    public string? Gender { get; set; }
+
+    /// <summary>Views (or clicks) from members in this group; <c>null</c> when the group is hidden (the number is never sent).</summary>
+    [JsonPropertyName("count")]
+    public int? Count { get; set; }
+
+    /// <summary><c>true</c> when the group had 1 to 4 views (or clicks) and is hidden.</summary>
+    [JsonPropertyName("hidden")]
+    public bool Hidden { get; set; }
 }

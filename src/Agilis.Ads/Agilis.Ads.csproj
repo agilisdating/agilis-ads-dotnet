@@ -4,15 +4,15 @@
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
     <RootNamespace>Agilis.Ads</RootNamespace>
     <AssemblyName>Agilis.Ads</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>Agilis.Ads</PackageId>
     <Title>Agilis Advertising API</Title>
-    <Description>Official .NET client for the Agilis Advertising REST API: Offers, Events, webhook endpoints and webhook signature verification.</Description>
-    <PackageTags>agilis;advertising;ads;api;sdk;webhooks</PackageTags>
+    <Description>The official .NET library for the Agilis Advertising API, by Agilis Dating Ltd: create and manage local Offers and Events, estimate prices, read aggregated results and verify webhooks. No access to member profiles or messages.</Description>
+    <PackageTags>agilis;advertising;local-advertising;offers;events;webhooks;api-client;sdk;ads;dotnet</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/agilisdating/agilis-ads-dotnet</PackageProjectUrl>
+    <PackageProjectUrl>https://www.agilis.dating/business/developers/sdks</PackageProjectUrl>
     <RepositoryUrl>https://github.com/agilisdating/agilis-ads-dotnet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
