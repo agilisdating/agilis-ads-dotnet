@@ -9,6 +9,6 @@ public enum AgilisMode
     /// <summary>Test mode: members never see what is created and nothing real is charged.</summary>
     Test,
 
-    /// <summary>Live mode: changes are real and paid from the organisation's balance.</summary>
+    /// <summary>Live mode: changes are real, and creating an Offer or publishing an Event is paid from the balance of the person who owns the API key.</summary>
     Live,
 }

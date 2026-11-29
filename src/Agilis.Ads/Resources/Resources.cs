@@ -180,6 +180,16 @@ public sealed class OffersResource : ResourceBase
         }
     }
 
+    /// <summary>
+    /// Gets one Offer (<c>GET /offers/{offer_id}</c>), with the same fields as an item of
+    /// <see cref="ListAsync"/>, in the key's mode. An Offer of another account or of the other mode
+    /// raises <see cref="NotFoundException"/>.
+    /// </summary>
+    /// <param name="offerId">The Offer's id.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public Task<Offer> GetAsync(int offerId, CancellationToken cancellationToken = default) =>
+        SendAsync<Offer>(new ApiRequest(HttpMethod.Get, "/offers/" + Id(offerId)), cancellationToken);
+
     /// <summary>Pauses an Offer (<c>POST /offers/{offer_id}/pause</c>).</summary>
     /// <param name="offerId">The Offer's id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
@@ -192,7 +202,10 @@ public sealed class OffersResource : ResourceBase
     public Task<ActionResult> ResumeAsync(int offerId, CancellationToken cancellationToken = default) =>
         SendAsync<ActionResult>(new ApiRequest(HttpMethod.Post, "/offers/" + Id(offerId) + "/resume"), cancellationToken);
 
-    /// <summary>Gets an Offer's views and clicks (<c>GET /offers/{offer_id}/analytics</c>).</summary>
+    /// <summary>
+    /// Gets an Offer's views and clicks (<c>GET /offers/{offer_id}/analytics</c>): the totals, the same
+    /// figures for each day, and the split by age group and gender with small groups hidden.
+    /// </summary>
     /// <param name="offerId">The Offer's id.</param>
     /// <param name="interval">A value from <see cref="AnalyticsInterval"/>.</param>
     /// <param name="cancellationToken">Cancels the request.</param>

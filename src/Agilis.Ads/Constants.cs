@@ -22,7 +22,7 @@ public static class PaymentMethod
     /// <summary><c>E</c>: a Stripe payment link (Offers only).</summary>
     public const string StripeLink = "E";
 
-    /// <summary><c>B</c>: deducted from the balance of the request's mode.</summary>
+    /// <summary><c>B</c>: deducted from the API key owner's balance in the request's mode.</summary>
     public const string Balance = "B";
 }
 

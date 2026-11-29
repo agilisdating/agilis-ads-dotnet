@@ -81,7 +81,7 @@ public sealed class EventConfig : AgilisResponse
     [JsonPropertyName("balance")]
     public decimal? Balance { get; set; }
 
-    /// <summary>The organisation's balance for the key's mode.</summary>
+    /// <summary>The organisation balance for the key's mode: the total of everyone's balances in the organisation.</summary>
     [JsonPropertyName("organisation_balance")]
     public decimal? OrganisationBalance { get; set; }
 
