@@ -137,6 +137,7 @@ Every method is async and takes an optional `CancellationToken` last. Path param
 | `client.EventCategories` | `ListAsync()` | `GET /event-categories` |
 | `client.EventCurrencies` | `ListAsync()` | `GET /event-currencies` |
 | `client.EventConfig` | `GetAsync()` | `GET /event-config` |
+| `client.Balance` | `AddTestFundsAsync()` | `POST /balance/test-funds` (Test keys only) |
 | `client.Events` | `PreviewAsync(EventPreviewParams)` | `POST /events/preview` (multipart) |
 | | `PublishAsync(EventPublishParams)` | `POST /events` (multipart) |
 | | `ListAsync(EventListParams?)` | `GET /events` |
@@ -159,6 +160,8 @@ Every method is async and takes an optional `CancellationToken` last. Path param
 | | `GetAsync(webhookEventId)` | `GET /webhook-events/{webhook_event_id}` |
 | | `ResendAsync(webhookEventId, WebhookEventResendParams?)` | `POST /webhook-events/{webhook_event_id}/resend` |
 | `Webhooks` (static) | `ConstructEvent(payload, signatureHeader, secret, toleranceSeconds = 300)` | verifies a received webhook |
+
+**Test mode:** `Balance.AddTestFundsAsync()` adds free test funds to your Test balance, with a Test key only; nothing is charged, and a Live key gets a 403 `E1` error (`PermissionException`).
 
 Constants for the API's fixed values are in `Gender`, `PaymentMethod`, `ButtonPreset`, `AnalyticsInterval`, `SecretExpiry` and `WebhookEventTypes`.
 

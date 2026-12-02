@@ -261,6 +261,21 @@ public sealed class EventConfigResource : ResourceBase
         SendAsync<EventConfig>(new ApiRequest(HttpMethod.Get, "/event-config"), cancellationToken);
 }
 
+/// <summary>Your balance: <c>POST /balance/test-funds</c>.</summary>
+public sealed class BalanceResource : ResourceBase
+{
+    internal BalanceResource(AgilisClient client) : base(client) { }
+
+    /// <summary>
+    /// Adds free test funds to your Test balance (<c>POST /balance/test-funds</c>). Test keys only:
+    /// nothing is charged and a Live balance never changes. A Live key raises <see cref="PermissionException"/>
+    /// (HTTP 403, <c>E1</c>).
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public Task<TestFundsResult> AddTestFundsAsync(CancellationToken cancellationToken = default) =>
+        SendAsync<TestFundsResult>(new ApiRequest(HttpMethod.Post, "/balance/test-funds"), cancellationToken);
+}
+
 /// <summary>Events.</summary>
 public sealed class EventsResource : ResourceBase
 {
