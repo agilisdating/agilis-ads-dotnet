@@ -66,6 +66,7 @@ public sealed class AgilisClient : IDisposable
         EventCategories = new EventCategoriesResource(this);
         EventCurrencies = new EventCurrenciesResource(this);
         EventConfig = new EventConfigResource(this);
+        Balance = new BalanceResource(this);
         Events = new EventsResource(this);
         WebhookEndpoints = new WebhookEndpointsResource(this);
         WebhookEvents = new WebhookEventsResource(this);
@@ -94,6 +95,9 @@ public sealed class AgilisClient : IDisposable
 
     /// <summary>Event configuration.</summary>
     public EventConfigResource EventConfig { get; }
+
+    /// <summary>Your balance.</summary>
+    public BalanceResource Balance { get; }
 
     /// <summary>Events.</summary>
     public EventsResource Events { get; }

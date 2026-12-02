@@ -36,6 +36,7 @@ public class OperationTests
         yield return Op("listEventCategories", c => c.EventCategories.ListAsync(), "GET", "/event-categories");
         yield return Op("listEventCurrencies", c => c.EventCurrencies.ListAsync(), "GET", "/event-currencies");
         yield return Op("getEventConfig", c => c.EventConfig.GetAsync(), "GET", "/event-config");
+        yield return Op("addTestFunds", c => c.Balance.AddTestFundsAsync(), "POST", "/balance/test-funds");
         yield return Op("listEvents", c => c.Events.ListAsync(new EventListParams { EventStatus = "upcoming", OwnerUserId = 41, Limit = 10 }), "GET", "/events?environment=test&limit=10&event_status=upcoming&owner_user_id=41");
         yield return Op("getEvent", c => c.Events.GetAsync(3104), "GET", "/events/3104");
         yield return Op("deleteEvent", c => c.Events.DeleteAsync(3104), "DELETE", "/events/3104");
@@ -132,6 +133,47 @@ public class OperationTests
         Assert.Equal(1820, estimate.MatchingUsers);
         Assert.Null(estimate.ExchangeRateDate);
         Assert.Equal(200, estimate.HttpResponse!.StatusCode);
+    }
+
+    [Fact]
+    public async Task Add_test_funds_posts_without_a_body_and_parses_the_result()
+    {
+        var (client, handler, _) = TestClient.Create();
+        handler.Respond(200, "{\"return_code\":\"S1\",\"amount_added\":100,\"currency\":\"GBP\",\"balance\":2391.22,\"organisation_balance\":2391.22,\"message\":\"Test funds added. Nothing was charged.\"}");
+
+        var result = await client.Balance.AddTestFundsAsync();
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("POST", request.Method.Method);
+        Assert.Equal("/balance/test-funds", request.PathAndQuery);
+        Assert.Equal(TestClient.TestKey, request.Header("x-api-key"));
+        Assert.Null(request.Header("Idempotency-Key"));
+        Assert.Null(request.ContentType);
+        Assert.True(string.IsNullOrEmpty(request.Body));
+
+        Assert.Equal("S1", result.ReturnCode);
+        Assert.Equal(100m, result.AmountAdded);
+        Assert.Equal("GBP", result.Currency);
+        Assert.Equal(2391.22m, result.Balance);
+        Assert.Equal(2391.22m, result.OrganisationBalance);
+        Assert.Equal("Test funds added. Nothing was charged.", result.Message);
+        Assert.Equal(200, result.HttpResponse!.StatusCode);
+    }
+
+    [Fact]
+    public async Task Add_test_funds_with_a_live_key_raises_permission_exception()
+    {
+        var (client, handler, _) = TestClient.Create(TestClient.LiveKey);
+        handler.Respond(403, "{\"return_code\":\"E1\",\"message\":\"Test funds can only be added with a Test key. Live balances are topped up in the Ad Portal.\"}");
+
+        var ex = await Assert.ThrowsAsync<PermissionException>(() => client.Balance.AddTestFundsAsync());
+
+        Assert.Equal(403, ex.StatusCode);
+        Assert.Equal("E1", ex.ReturnCode);
+        Assert.Equal("Test funds can only be added with a Test key. Live balances are topped up in the Ad Portal.", ex.Message);
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("POST", request.Method.Method);
+        Assert.Equal("/balance/test-funds", request.PathAndQuery);
     }
 
     [Fact]
