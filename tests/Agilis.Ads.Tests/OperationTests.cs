@@ -76,7 +76,7 @@ public class OperationTests
     [Fact]
     public void User_agent_names_sdk_version_and_runtime()
     {
-        Assert.Matches(@"^agilis-ads-dotnet/0.2.0 \(\.NET.*\)$", AgilisClient.UserAgent);
+        Assert.Matches(@"^agilis-ads-dotnet/0.3.0 \(\.NET.*\)$", AgilisClient.UserAgent);
         var assemblyVersion = typeof(AgilisClient).Assembly.GetName().Version!;
         Assert.Equal(AgilisClient.Version, $"{assemblyVersion.Major}.{assemblyVersion.Minor}.{assemblyVersion.Build}");
     }
